@@ -1,1 +1,19 @@
 # BRAnimes
+
+Catálogo de animes com destaque editorial, busca instantânea e filtros por gênero.
+
+## O que mudou
+
+- Hero de Demon Slayer e catálogo com as oito capas do projeto original.
+- Busca por título, filtro por gênero e avaliações ilustrativas claramente identificadas.
+- Tema escuro de alto contraste, grade responsiva e foco visível pelo teclado.
+
+## Como visualizar
+
+- Página do projeto, quando o GitHub Pages estiver ativo: [BRAnimes](https://httpsdebs.github.io/BRAnimes/).
+- Para publicar por branch, abra **Settings → Pages**, selecione **Deploy from a branch** e escolha `main` com a pasta `/(root)`. Se já houver um workflow de Pages configurado, mantenha a origem em **GitHub Actions**.
+- Para testar localmente, execute `python3 -m http.server 8000` na raiz e visite [localhost:8000](http://localhost:8000).
+
+## Versão original
+
+[Abrir a versão original](./branimes/ExemploBrAnimes_BASE/galeria.html).
