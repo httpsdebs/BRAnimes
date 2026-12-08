@@ -21,3 +21,7 @@ Catálogo de animes com destaque editorial, busca instantânea e filtros por gê
 ## Interações da sessão
 
 O carrossel cilíndrico aceita arraste, toque horizontal, roda do mouse e setas. A ficha destaca a sinopse e mantém um link para a programação do acervo original. As trocas de gênero e de ficha usam uma revelação geométrica, desativada com movimento reduzido.
+
+## Palco volumétrico
+
+O palco combina feixes em Canvas, reflexos dos pôsteres e projeção com arraste inercial. O painel de detalhes permite ajustar a intensidade das scanlines e o deslocamento cromático. A seleção de episódio muda a prévia gráfica local. Os três estados da prévia são demonstrativos e a programação continua disponível pelo link original. O som da navegação é sintetizado e começa desligado. Capas que falham recebem uma arte procedural local.

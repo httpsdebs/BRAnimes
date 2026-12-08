@@ -50,3 +50,36 @@ input,select { max-width:100%; min-width:0; background:#17171a; border:1px solid
 .muted { color:#d1d1d6; }
 @media(max-width:720px) { .marquee { grid-template-columns:1fr; min-height:0; } .billing { padding-top:2rem; } }
 @media(prefers-reduced-motion:reduce) { .cylinder { transition:none; } }
+
+.audio-switch { font:inherit; padding:.24rem .45rem; border:1px solid currentColor; border-radius:0; background:transparent; color:inherit; cursor:pointer; font-size:.76rem; }
+@media (pointer:fine) { body { cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Cpath%20d%3D%22M2%202h6M2%202v6M22%202h-6M22%202v6M22%2022h-6M22%2022v-6M2%2022h6M2%2022v-6M12%2010v4%22%20fill%3D%22none%22%20stroke%3D%22%23111827%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M2%202h6M2%202v6M22%202h-6M22%202v6M22%2022h-6M22%2022v-6M2%2022h6M2%2022v-6M12%2010v4%22%20fill%3D%22none%22%20stroke%3D%22%23e11d48%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") 12 12, auto; } }
+
+.marquee { position:relative; isolation:isolate; overflow:clip; }
+.kinetic { position:absolute; z-index:-1; inset:16% -12% auto; display:flex; width:max-content; rotate:-13deg; color:#f3587b1d; font:800 clamp(6rem,15vw,15rem)/.8 'Barlow Condensed',Impact,sans-serif; }
+.kinetic span { animation:strip 30s linear infinite; }
+@keyframes strip { to { transform:translateX(-100%); } }
+.stage { perspective:850px; height:clamp(19rem,40vw,34rem); background:linear-gradient(0deg,#260b17aa 0%,transparent 32%); }
+.stage::after {content:""; position:absolute; inset:77% 3% 0; pointer-events:none; background:radial-gradient(ellipse at top,#f4516a36,transparent 74%); border-top:1px solid #e11d481f; }
+#beams {position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+.poster { top:44%; }
+.poster::after { content:""; pointer-events:none; position:absolute; left:0; right:0; height:43%; top:100%; background:var(--reflection) center bottom/100% auto no-repeat; transform:scaleY(-1); opacity:.3; mask-image:linear-gradient(transparent,#000); }
+.feature { grid-template-columns:minmax(7rem,18rem) minmax(0,1fr); }
+.projection {position:relative; isolation:isolate; overflow:hidden; background:#240f1c; }
+.projection img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; object-position:50% 28%; filter:drop-shadow(var(--chroma) 0 #e11d48) drop-shadow(calc(-1 * var(--chroma)) 0 #53d7e9); }
+.projection[data-episode="2"] img {object-position:40% 45%;scale:1.16;}
+.projection[data-episode="3"] img {object-position:62% 65%;scale:1.25;}
+.projection::after {content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg,#0005 0 1px,transparent 1px 4px); opacity:var(--scan); pointer-events:none; }
+#episode-frame {position:absolute; right:.6rem; bottom:.55rem; z-index:1; font:600 .85rem 'IBM Plex Sans',sans-serif; background:#09090b; padding:.28rem .39rem;}
+.projection-controls {display:flex; flex-wrap:wrap; gap:.65rem; margin-block:.85rem;}
+.projection-controls label {font-size:.85rem; min-width:0; max-width:100%;}
+.projection-controls input {width:8rem; max-width:100%; accent-color:#e11d48;}
+body.paused-studio .kinetic span {animation-play-state:paused;}
+@media(max-width:500px) { .feature {grid-template-columns:minmax(0,1fr);} .projection {max-width:20rem;} }
+@media(prefers-reduced-motion:reduce) {.kinetic span {animation:none;}}
+.top .nav {display:grid;grid-template-columns:auto minmax(0,1fr);justify-content:initial;gap:1.2rem;}
+.top nav {justify-content:flex-end;column-gap:clamp(.45rem,2vw,1.55rem);font-family:'Barlow Condensed',sans-serif;font-size:1.06rem;letter-spacing:.035em;text-transform:uppercase;}
+.top nav a {text-decoration:none;border-bottom:1px solid transparent;}
+.top nav a:hover {border-color:var(--red);}
+.top .audio-switch {border-color:#6c3946;}
+@media(max-width:610px) {.top .nav {grid-template-columns:1fr;gap:.4rem;}.top nav {justify-content:flex-start;}}
+body.paused-studio .cylinder {transition:none;}
