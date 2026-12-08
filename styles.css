@@ -171,7 +171,7 @@ body {background:radial-gradient(ellipse at 72% 17%,color-mix(in srgb,var(--ambi
 .cinema-dialog::backdrop {background:#070509df;}
 .cinema-dialog > form {display:flex;justify-content:flex-end;margin-bottom:.55rem;}
 .cinema-dialog .feature {margin:0;}
-@media(max-width:1023px) {#catalogo .grid {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:1024px), (pointer:coarse) and (max-width:1366px) {#catalogo .grid {grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:560px) {
   #catalogo .grid {grid-template-columns:1fr;}
   .catalog-toolbar .controls {justify-content:flex-start;width:100%;}
