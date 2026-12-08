@@ -1,20 +1,132 @@
 const normalize = text => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const summaries = [
-  "Tanjiro enfrenta demônios enquanto procura uma forma de salvar a irmã, Nezuko.",
-  "Jovens soldados procuram a verdade sobre as muralhas que os protegem dos titãs.",
-  "Izuku Midoriya sonha se tornar herói em uma sociedade onde quase todos têm poderes.",
-  "Lucy se une à guilda Fairy Tail e parte em missões com Natsu e seus amigos.",
-  "Goku e seus aliados enfrentam guerreiros de outros mundos para proteger a Terra.",
-  "Naruto treina para ser reconhecido por sua vila e alcançar o posto de Hokage.",
-  "Luffy e sua tripulação atravessam os mares em busca do tesouro One Piece.",
-  "Kaneki precisa aprender a viver entre humanos e ghouls depois de sobreviver a um ataque."
-];
 const cards = [...document.querySelectorAll("[data-genre]")];
-const shows = cards.map((card, i) => ({
-  card, title: card.dataset.title, genre: card.dataset.genre,
-  src: card.querySelector("img").getAttribute("src"), synopsis: summaries[i]
+const shows = cards.map((card,i)=>({
+  ...window.animeCatalog[i], card,title:card.dataset.title,
+  src:card.querySelector("img").getAttribute("src")
 }));
+const byId = new Map(shows.map(show=>[show.id,show]));
+const storageKey = "branimes:lista:v1";
+let saved = new Set();
+const episodes = new Map();
+try {
+  const entries = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  if (Array.isArray(entries)) saved = new Set(entries.filter(id=>byId.has(id)));
+  const markers = JSON.parse(localStorage.getItem(storageKey+":episodes") || "[]");
+  if(Array.isArray(markers)) for(const item of markers) {
+    if(!Array.isArray(item))continue;
+    const [id,number]=item;
+    if(byId.has(id)&&Number.isInteger(number)&&number>0)episodes.set(id+":"+number,{id,number});
+  }
+} catch { /* Keep an in-memory list when storage is unavailable. */ }
+let focusedShow;
+let currentScene = 1;
+let lastTitle;
+let bumper;
+const drawer = document.querySelector("#minha-lista");
+const episodeForm=document.querySelector("#episode-save");
+const episodeNumber=document.querySelector("#episode-number");
+const episodeSaved=document.querySelector("#episode-saved");
+const episodeList=document.querySelector("#saved-episodes");
+for(const trigger of document.querySelectorAll("[data-list]"))trigger.addEventListener("click",()=>{
+  if(!drawer.open)drawer.showModal();
+});
+function persistEpisodes() {
+  try { localStorage.setItem(storageKey+":episodes",JSON.stringify([...episodes.values()].map(({id,number})=>[id,number]))); } catch { /* Session storage is optional. */ }
+}
+episodeForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  if(!focusedShow)return;
+  const number=Number(episodeNumber.value);
+  if(!Number.isInteger(number)||number<=0||(focusedShow.episodes&&number>focusedShow.episodes))return;
+  episodes.set(focusedShow.id+":"+number,{id:focusedShow.id,number});
+  episodeSaved.value="Episódio "+number+" guardado.";
+  persistEpisodes();
+  updateSaved();
+});
+const saveFeature = document.querySelector("#save-feature");
+const savedList = document.querySelector("#saved-list");
+const savedStatus = document.querySelector("#saved-status");
+function writeMetadata(region,show) {
+  region.replaceChildren();
+  for (const [label,value] of [["Estreia",show.year],["Estúdio",show.studio],["Temporadas",show.seasons],["Arco de referência",show.arc]]) {
+    const term=document.createElement("dt");
+    const definition=document.createElement("dd");
+    term.textContent=label;
+    definition.textContent=value;
+    region.append(term,definition);
+  }
+}
+function setSaveLabel(button,show) {
+  const exists=saved.has(show.id);
+  button.setAttribute("aria-pressed",String(exists));
+  button.setAttribute("aria-label",(exists?"Remover ":"Adicionar ")+show.title+(exists?" da Minha Lista":" à Minha Lista"));
+  button.textContent=exists?"✓ Na Minha Lista":"+ Minha Lista";
+}
+function updateSaved() {
+  const count = document.querySelector("#saved-count");
+  count.textContent=saved.size+" / "+episodes.size;
+  count.setAttribute("aria-label",saved.size+" títulos e "+episodes.size+" episódios");
+  for(const show of shows) setSaveLabel(show.save,show);
+  if(focusedShow)setSaveLabel(saveFeature,focusedShow);
+  savedList.replaceChildren();
+  for(const id of saved) {
+    const show=byId.get(id);
+    const row=document.createElement("li");
+    const open=document.createElement("button");
+    open.type="button";
+    open.className="pick";
+    open.textContent=show.title;
+    open.addEventListener("click",()=>{ if(drawer.open)drawer.close(); openFeature(show); });
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.className="save";
+    remove.textContent="Remover";
+    remove.setAttribute("aria-label","Remover "+show.title+" da Minha Lista");
+    remove.addEventListener("click",()=>{
+      toggleSaved(show);
+      (savedList.querySelector("button") || document.querySelector("#saved-heading")).focus();
+    });
+    row.append(open,remove);
+    savedList.append(row);
+  }
+  episodeList.replaceChildren();
+  for(const [key,item] of episodes){
+    const row=document.createElement("li");
+    const name=byId.get(item.id).title;
+    const label=document.createElement("span");
+    label.textContent=name+" · Episódio "+item.number;
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.className="save";
+    remove.textContent="Remover";
+    remove.setAttribute("aria-label","Remover episódio "+item.number+" de "+name);
+    remove.addEventListener("click",()=>{
+      episodes.delete(key);
+      persistEpisodes();
+      updateSaved();
+      (episodeList.querySelector("button")||document.querySelector("#saved-heading")).focus();
+    });
+    row.append(label,remove);
+    episodeList.append(row);
+  }
+  savedStatus.textContent=saved.size+" títulos e "+episodes.size+" episódios guardados.";
+  if(!episodes.size){const empty=document.createElement("li");empty.textContent="Guarde um episódio numerado pela ficha do anime.";episodeList.append(empty);}
+}
+function toggleSaved(show) {
+  if(!show)return;
+  if(saved.has(show.id)) saved.delete(show.id); else saved.add(show.id);
+  try { localStorage.setItem(storageKey,JSON.stringify([...saved])); } catch { /* The current session stays usable. */ }
+  window.studio.play(saved.has(show.id)?4:0);
+  updateSaved();
+}
+document.querySelector("#saved-heading").tabIndex=-1;
+saveFeature.addEventListener("click",()=>toggleSaved(focusedShow));
+function openFeature(show){
+  showFeature(show,true);
+  document.querySelector("#feature-title").focus({preventScroll:true});
+  document.querySelector(".feature").scrollIntoView({behavior:motion.matches?"instant":"smooth",block:"center"});
+}
 const search = document.querySelector("#search");
 const genre = document.querySelector("#genre");
 const stage = document.querySelector(".stage");
@@ -50,12 +162,18 @@ for (const [index, show] of shows.entries()) {
   button.className = "pick";
   button.textContent = "Sinopse";
   button.setAttribute("aria-label", "Ver sinopse de " + show.title);
-  button.addEventListener("click", () => {
-    showFeature(show, true);
-    document.querySelector("#feature-title").focus({ preventScroll: true });
-    document.querySelector(".feature").scrollIntoView({ behavior: motion.matches ? "instant" : "smooth", block: "center" });
-  });
-  show.card.querySelector(".pad").append(button);
+  button.addEventListener("click",()=>openFeature(show));
+  const pad=show.card.querySelector(".pad");
+  pad.querySelector(".meta").textContent=show.tags.join(" · ");
+  const facts=document.createElement("dl");
+  facts.className="catalog-info";
+  writeMetadata(facts,show);
+  const save=document.createElement("button");
+  save.type="button";
+  save.className="save";
+  save.addEventListener("click",()=>toggleSaved(show));
+  show.save=save;
+  pad.append(facts,button,save);
 }
 document.querySelector("#feature-title").tabIndex = -1;
 
@@ -76,12 +194,20 @@ function showFeature(show, animate) {
   const feature = document.querySelector(".feature");
   reveal?.cancel();
   feature.hidden = !show;
-  if (!show) return;
-  document.querySelector("#feature-title").textContent = show.title;
-  document.querySelector("#feature-genre").textContent = show.genre;
-  document.querySelector("#feature-image").src = show.src;
-  document.querySelector("#synopsis").textContent = show.synopsis;
-  document.querySelector("#episode").value = "1";
+  if (!show) { focusedShow=undefined; return; }
+  focusedShow=show;
+  const changed=lastTitle!==show.id;
+  lastTitle=show.id;
+  episodeNumber.value="1";
+  if(show.episodes)episodeNumber.max=show.episodes;else episodeNumber.removeAttribute("max");
+  episodeSaved.value="";
+  illuminate(show,animate&&changed);
+  document.querySelector("#feature-title").textContent=show.title;
+  document.querySelector("#feature-genre").textContent=show.tags.join(" · ");
+  document.querySelector("#synopsis").textContent=show.synopsis;
+  writeMetadata(document.querySelector("#feature-meta"),show);
+  setSaveLabel(saveFeature,show);
+  currentScene=1;
   updateProjection();
   if (animate && !motion.matches) {
     reveal = feature.animate([
@@ -93,7 +219,7 @@ function showFeature(show, animate) {
 function filter(animate = false) {
   const matches = shows.filter(show => {
     const visible = normalize(show.title).includes(normalize(search.value))
-      && (!genre.value || show.genre === genre.value);
+      && (!genre.value || show.tags.includes(genre.value));
     show.card.hidden = !visible;
     return visible;
   });
@@ -162,28 +288,42 @@ search.addEventListener("input", () => filter());
 genre.addEventListener("change", () => filter(true));
 
 
-const projection = document.querySelector(".projection");
-const episode = document.querySelector("#episode");
+const wipe=document.querySelector("#wipe");
+function illuminate(show,sting) {
+  document.documentElement.style.setProperty("--ambient",show.palette[1]);
+  document.documentElement.style.setProperty("--ambient-base",show.palette[0]);
+  const title=document.querySelector("#eyecatch-title");
+  title.textContent=show.title;
+  if(!sting||document.hidden||motion.matches)return;
+  bumper?.cancel();
+  bumper=title.parentElement.animate([
+    {opacity:0,clipPath:"polygon(0 0,0 0,25% 100%,0 100%)"},
+    {opacity:1,clipPath:"polygon(0 0,100% 0,100% 100%,0 100%)",offset:.30},
+    {opacity:1,clipPath:"polygon(0 0,100% 0,100% 100%,0 100%)",offset:.68},
+    {opacity:0,clipPath:"polygon(75% 0,100% 0,100% 100%,100% 100%)"}
+  ],{duration:540,easing:"cubic-bezier(.22,1,.36,1)"});
+  for(const [i,note] of [0,4,7].entries())setTimeout(()=>{if(lastTitle===show.id)window.studio.play(note);},i*34);
+}
 const scan = document.querySelector("#scan");
 const chroma = document.querySelector("#chroma");
-let scene;
-function updateProjection(animate = false) {
-  projection.style.setProperty("--scan", Number(scan.value) / 100);
-  projection.style.setProperty("--chroma", (Number(chroma.value) / 20).toFixed(2) + "px");
-  projection.dataset.episode = episode.value;
-  document.querySelector("#episode-frame").textContent = "EP / 0" + episode.value;
-  document.querySelector("#episode-note").textContent = "Episódio 0" + episode.value + " em foco · prévia gráfica ilustrativa.";
-  if (animate && !motion.matches && !document.hidden) {
-    scene?.cancel();
-    scene = projection.animate([
-      { clipPath:"polygon(0 9%,100% 4%,100% 38%,0 64%)", opacity:.45 },
-      { clipPath:"polygon(0 0,100% 0,100% 100%,0 100%)", opacity:1 }
-    ], { duration:450, easing:"cubic-bezier(.22,1,.36,1)" });
-  }
+const sceneButtons = [...document.querySelectorAll("[data-scene]")];
+function updateProjection() {
+  if(!focusedShow)return;
+  const name=sceneButtons[currentScene-1].textContent;
+  for(const button of sceneButtons)button.setAttribute("aria-pressed",String(Number(button.dataset.scene)===currentScene));
+  document.querySelector("#episode-frame").textContent=name;
+  document.querySelector("#episode-note").textContent=focusedShow.scene+" · "+name;
+  window.cinema.update(focusedShow,currentScene,Number(scan.value)/100,Number(chroma.value)/100,Number(wipe.value)/100);
+  wipe.parentElement.style.setProperty("--wipe",wipe.value+"%");
 }
-episode.addEventListener("change", () => { updateProjection(true); window.studio.play(Number(episode.value)); });
-scan.addEventListener("input", () => updateProjection());
-chroma.addEventListener("input", () => updateProjection());
+for(const button of sceneButtons)button.addEventListener("click",()=>{
+  currentScene=Number(button.dataset.scene);
+  updateProjection();
+  window.studio.play(currentScene*2);
+});
+scan.addEventListener("input",updateProjection);
+chroma.addEventListener("input",updateProjection);
+wipe.addEventListener("input",updateProjection);
 
 const beams = document.querySelector("#beams");
 const light = beams.getContext("2d");
@@ -201,7 +341,7 @@ function drawBeams(ms) {
     const x = width * (.16 + i * .22);
     const sweep = Math.sin(time + i * 1.6) * width * .12;
     const gradient = light.createLinearGradient(x, 0, width * .5, height * .9);
-    gradient.addColorStop(0, i % 2 ? "#e11d482a" : "#ffc0d340");
+    gradient.addColorStop(0, (focusedShow?.palette[i % 2 ? 1 : 2] || "#e11d48") + (i % 2 ? "46" : "4e"));
     gradient.addColorStop(1, "#6d123500");
     light.fillStyle = gradient;
     light.beginPath();
@@ -231,7 +371,12 @@ new ResizeObserver(() => {
   syncStage();
 }).observe(stage);
 new IntersectionObserver(([entry]) => { stageVisible = entry.isIntersecting; syncStage(); }).observe(stage);
-document.addEventListener("visibilitychange", () => { scene?.cancel(); syncStage(); });
-motion.addEventListener("change", () => { scene?.cancel(); syncStage(); });
+document.addEventListener("visibilitychange", () => { syncStage(); });
+motion.addEventListener("change", () => { syncStage(); });
+for(const tag of [...new Set(shows.flatMap(show=>show.tags))].sort((a,b)=>a.localeCompare(b,"pt-BR"))) {
+  if([...genre.options].some(option=>option.value===tag))continue;
+  genre.add(new Option(tag,tag));
+}
+updateSaved();
 rotate(0);
 filter();

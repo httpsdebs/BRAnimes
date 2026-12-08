@@ -1,27 +1,26 @@
 # BRAnimes
 
-Catálogo de animes com destaque editorial, busca instantânea e filtros por gênero.
+Catálogo de oito séries japonesas com sinopses, estreia, estúdio, gêneros e temporadas. A contagem distingue temporadas, partes e edições em arcos. Para One Piece, a contagem inclui Elbaph. Naruto é a série original, sem Shippuden.
 
-## O que mudou
+## Como explorar
 
-- Hero de Demon Slayer e catálogo com as oito capas do projeto original.
-- Busca por título, filtro por gênero e avaliações ilustrativas claramente identificadas.
-- Tema escuro de alto contraste, grade responsiva e foco visível pelo teclado.
+- Use arraste, toque, roda ou setas no carrossel. Selecione um pôster ou use **Abrir ficha**.
+- Filtre por título ou gênero. **+ Minha Lista** guarda títulos neste navegador e o contador acompanha a lista.
+- Troque entre Abertura, Clímax e Encerramento. O Canvas gera uma direção visual diferente para cada anime e responde aos controles de scanlines e aberração cromática. O palco usa quadros sincronizados à tela e pausa fora da área visível ou com a aba oculta. O áudio é opcional e o movimento reduzido mantém um quadro estático.
 
-## Como visualizar
+[GitHub Pages](https://httpsdebs.github.io/BRAnimes/)
 
-- Página do projeto, quando o GitHub Pages estiver ativo: [BRAnimes](https://httpsdebs.github.io/BRAnimes/).
-- Para publicar por branch, abra **Settings → Pages**, selecione **Deploy from a branch** e escolha `main` com a pasta `/(root)`. Se já houver um workflow de Pages configurado, mantenha a origem em **GitHub Actions**.
-- Para testar localmente, execute `python3 -m http.server 8000` na raiz e visite [localhost:8000](http://localhost:8000).
+Para executar localmente, use `python3 -m http.server 8000` na raiz e abra `http://localhost:8000/`.
 
-## Versão original
+## Referências de catálogo
 
-[Abrir a versão original](./branimes/ExemploBrAnimes_BASE/galeria.html).
+- [Demon Slayer](https://demonslayer-anime.com/)
+- [Attack on Titan](https://shingeki.tv/)
+- [My Hero Academia](https://heroaca.com/)
+- [Fairy Tail](https://en.wikipedia.org/wiki/Fairy_Tail_(TV_series))
+- [Dragon Ball Z](https://en.wikipedia.org/wiki/List_of_Dragon_Ball_Z_episodes)
+- [Naruto](https://en.wikipedia.org/wiki/List_of_Naruto_episodes)
+- [One Piece](https://en.wikipedia.org/wiki/List_of_One_Piece_episodes_(seasons_20%E2%80%93present))
+- [Tokyo Ghoul](https://en.wikipedia.org/wiki/List_of_Tokyo_Ghoul_episodes)
 
-## Interações da sessão
-
-O carrossel cilíndrico aceita arraste, toque horizontal, roda do mouse e setas. A ficha destaca a sinopse e mantém um link para a programação do acervo original. As trocas de gênero e de ficha usam uma revelação geométrica, desativada com movimento reduzido.
-
-## Palco volumétrico
-
-O palco combina feixes em Canvas, reflexos dos pôsteres e projeção com arraste inercial. O painel de detalhes permite ajustar a intensidade das scanlines e o deslocamento cromático. A seleção de episódio muda a prévia gráfica local. Os três estados da prévia são demonstrativos e a programação continua disponível pelo link original. O som da navegação é sintetizado e começa desligado. Capas que falham recebem uma arte procedural local.
+O divisor do palco compara a retícula de mangá em preto e branco com a cena colorida, inclusive por toque e teclado. A luz ambiente e a vinheta mudam quando o título é trocado. **Minha Lista** abre uma gaveta com títulos e marcações de episódios mantidos no navegador.
