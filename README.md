@@ -17,3 +17,7 @@ Catálogo de animes com destaque editorial, busca instantânea e filtros por gê
 ## Versão original
 
 [Abrir a versão original](./branimes/ExemploBrAnimes_BASE/galeria.html).
+
+## Interações da sessão
+
+O carrossel cilíndrico aceita arraste, toque horizontal, roda do mouse e setas. A ficha destaca a sinopse e mantém um link para a programação do acervo original. As trocas de gênero e de ficha usam uma revelação geométrica, desativada com movimento reduzido.
