@@ -1,7 +1,6 @@
 (() => {
   const canvas=document.querySelector("#cinema");
-  const ctx=canvas.getContext("2d",{alpha:false});
-  const motion=window.studio.motion;
+  let ctx;
   const tau=Math.PI*2;
   const screen=document.createElement("canvas");
   const ink=screen.getContext("2d",{willReadFrequently:true});
@@ -9,7 +8,7 @@
     x:((i*97)%149)/149,y:((i*67)%151)/151,phase:((i*41)%157)/157*tau,
     life:((i*23)%139)/139,velocity:.45+(i%11)/12
   }));
-  let show,act=1,scan=.44,split=.25,wipe=.46,width=1,height=1,visible=false,frame=0,time=0,previous=0;
+  let show,act=1,wipe=.46,width=1,height=1;
   function ribbon(t,k,spacing,offset,curve) {
     ctx.beginPath();
     for(let i=0;i<=64;i++){
@@ -43,7 +42,7 @@
       background.addColorStop(0,ground);
       background.addColorStop(1,"#07060b");
       ctx.fillStyle=background;
-      ctx.fillRect(0,0,width,height);
+      ctx.fillRect(-width,-height,width*3,height*3);
     }
     ctx.save();
     ctx.translate(offset,0);
@@ -157,7 +156,7 @@
     if(!ink||wipe<=0||width<3||height<3)return;
     const cols=screen.width;
     const rows=screen.height;
-    ink.drawImage(canvas,0,0,cols,rows);
+    ink.drawImage(ctx.canvas,0,0,cols,rows);
     const pixels=ink.getImageData(0,0,cols,rows).data;
     const dx=width/cols;
     const dy=height/rows;
@@ -181,7 +180,7 @@
     ctx.fill();
     ctx.restore();
   }
-  function actionLines(t) {
+  function actionLines(t, pointer) {
     ctx.save();
     ctx.strokeStyle=show.palette[2];
     ctx.globalAlpha=act===2?.56:.22;
@@ -192,64 +191,51 @@
       const a=i/34*tau+Math.sin(i)*.18;
       const span=((i/34+t*.37)%1)*unit*.32;
       const r=unit*.39+span;
-      const x=width*.53+Math.cos(a)*r*1.5;
-      const y=height*.53+Math.sin(a)*r;
+      const x=width*pointer[0]+Math.cos(a)*r*1.5;
+      const y=height*(1-pointer[1])+Math.sin(a)*r;
       ctx.moveTo(x,y);
       ctx.lineTo(x+Math.cos(a)*unit*.16,y+Math.sin(a)*unit*.16);
     }
     ctx.stroke();
     ctx.restore();
   }
-  function tick(now) {
-    frame=0;
-    if(!ctx||!show||document.hidden)return;
-    if(previous&&!motion.matches)time+=Math.min(.035,(now-previous)/1000);
-    previous=now;
-    drawing(motion.matches?.85:time);
-    if(split>.005){
-      drawing(time,"#ef236d",split*width*.015);
-      drawing(time,"#13cbf0",-split*width*.015);
+  const modeNames=["water","walls","impact","runes","lightning","spiral","sea","fog"];
+  const layer=window.neoGraphics.layer(canvas,window.neoGraphics.episode,(drawingContext,w,h,state)=>{
+    if (!show) return;
+    width=w;
+    height=h;
+    ctx=drawingContext;
+    wipe=state.split;
+    const sw=Math.max(2,Math.min(102,Math.ceil(w/7)));
+    const sh=Math.max(2,Math.min(76,Math.ceil(h/7)));
+    if(screen.width!==sw||screen.height!==sh){screen.width=sw;screen.height=sh;}
+    const time=state.time;
+    ctx.save();
+    ctx.translate(w/2,h/2);
+    ctx.scale(state.zoom,state.zoom);
+    ctx.translate(-w/2,-h/2);
+    drawing(time);
+    if(state.chroma>.005){
+      drawing(time,"#ef236d",state.chroma*w*.015);
+      drawing(time,"#13cbf0",-state.chroma*w*.015);
     }
-    actionLines(time);
+    ctx.restore();
+    actionLines(time,state.pointer);
     manga();
-    if(scan>.005){
-      ctx.fillStyle="rgba(0,0,0,"+(scan*.53)+")";
-      for(let y=0;y<height;y+=4)ctx.fillRect(width*wipe,y,width*(1-wipe),1);
+    if(state.scan>.005){
+      ctx.fillStyle="rgba(0,0,0,"+(state.scan*.53)+")";
+      for(let y=0;y<h;y+=4)ctx.fillRect(w*wipe,y,w*(1-wipe),1);
     }
-    ctx.fillStyle="#07060b";
-    ctx.fillRect(0,0,width,Math.max(4,height*.035));
-    ctx.fillRect(0,height*.966,width,height*.035+1);
-    if(visible&&!motion.matches)frame=requestAnimationFrame(tick);
-  }
-  function resume() {
-    if(frame)cancelAnimationFrame(frame);
-    frame=0;
-    previous=0;
-    if(!document.hidden)tick(performance.now());
-  }
-  function size() {
-    if(!ctx)return;
-    const rect=canvas.getBoundingClientRect();
-    if(!rect.width||!rect.height)return;
-    width=rect.width;
-    height=rect.height;
-    const ratio=Math.min(devicePixelRatio||1,1.55);
-    canvas.width=Math.round(width*ratio);
-    canvas.height=Math.round(height*ratio);
-    screen.width=Math.max(2,Math.min(115,Math.ceil(width/6)));
-    screen.height=Math.max(2,Math.min(90,Math.ceil(height/6)));
-    ctx.setTransform(ratio,0,0,ratio,0,0);
-    resume();
-  }
-  new ResizeObserver(size).observe(canvas);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume();}).observe(canvas);
-  motion.addEventListener("change",resume);
-  document.addEventListener("visibilitychange",resume);
+  });
+  const scenes=[{zoom:1,energy:.78},{zoom:1.34,energy:1.53},{zoom:.88,energy:.54}];
   window.cinema={ update(anime,scene,line,chroma,divider){
-    if(!show||anime.id!==show.id||act!==scene){time=0;previous=0;}
-    show=anime;act=scene;scan=line;split=chroma;wipe=divider;
+    const changed=!show||anime.id!==show.id||act!==scene;
+    show=anime;
+    act=scene;
+    const scale=scenes[scene-1];
+    layer.theme(anime.palette[1]);
+    layer.update({mode:modeNames.indexOf(anime.mode),scan:line,chroma,split:divider,zoom:scale.zoom,energy:scale.energy});
+    if(changed)layer.pulse();
     canvas.setAttribute("aria-label",anime.scene+" · "+anime.id.replaceAll("-"," "));
-    if (!frame)resume();
   }};
-  size();
 })();

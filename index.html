@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./studio.js" defer></script>
   <script src="./catalog.js" defer></script>
+  <script src="./graphics.js" defer></script>
   <script src="./cinema.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
@@ -15,6 +16,7 @@
   <header class="top"><div class="wrap nav"><a class="brand" href="./">BRAnimes</a><nav aria-label="Navegação principal"><a href="#inicio">Início</a><a href="#catalogo">Catálogo</a><button type="button" data-list aria-haspopup="dialog">Minha Lista <span id="saved-count" aria-live="polite">0</span></button></nav>
 <button class="audio-switch" id="studio-audio" type="button" aria-pressed="false">Som desligado</button></div></header>
   <main class="wrap" id="inicio"><section class="marquee" aria-labelledby="title">
+  <canvas id="beams" aria-hidden="true"></canvas>
   <div class="kinetic" aria-hidden="true"><span>SESSÃO DE ANIME　上映　SESSÃO DE ANIME　上映　</span><span>SESSÃO DE ANIME　上映　SESSÃO DE ANIME　上映　</span></div>
   <div class="billing">
     <p class="eyebrow">BRAnimes apresenta</p>
@@ -23,7 +25,7 @@
     <a href="#catalogo">Explorar o catálogo ↓</a>
   </div>
   <div class="screen" role="region" aria-label="Carrossel de animes" tabindex="0">
-    <div class="stage"><canvas id="beams" aria-hidden="true"></canvas><div class="cylinder"></div></div>
+    <div class="stage"><div class="cylinder"></div></div>
     <div class="reel-controls">
       <button type="button" data-step="-1" aria-label="Pôster anterior">←</button>
       <output id="current" aria-live="polite"></output>
@@ -32,13 +34,13 @@
     </div>
   </div>
 </section>
-<section class="feature" id="ficha" aria-labelledby="feature-title">
+<div id="stage-home"><section class="feature" id="ficha" aria-labelledby="feature-title">
   <div class="projection"><canvas id="cinema" role="img" aria-label="Cena procedural inspirada no anime"></canvas><span id="episode-frame" aria-hidden="true"></span>
   <span class="panel-label manga">Mangá</span><span class="panel-label anime">Anime</span>
   <div class="cut-line" aria-hidden="true"></div><input id="wipe" type="range" min="0" max="100" value="46" aria-label="Divisor entre mangá e anime">
   <div class="eyecatch" aria-hidden="true"><span id="eyecatch-title"></span></div></div>
   <div class="feature-copy"><p class="eyebrow" id="feature-genre"></p><h2 id="feature-title"></h2>
-  <p id="synopsis"></p><dl class="catalog-info" id="feature-meta"></dl>
+  <p id="synopsis"></p><p id="arc-context" class="muted" hidden></p><dl class="catalog-info" id="feature-meta"></dl>
   <button type="button" id="save-feature" class="save"></button>
   <form id="episode-save" class="episode-form">
     <label>Episódio para guardar <input id="episode-number" type="number" min="1" step="1" value="1" required inputmode="numeric"></label>
@@ -54,8 +56,21 @@
     <label>Aberração cromática <input type="range" id="chroma" min="0" max="100" value="25"></label>
   </div>
   <p id="episode-note" role="status"></p></div>
-</section>
-<section class="section" id="catalogo"><h2>Em cartaz</h2><div class="controls"><label>Buscar por título<input id="search" type="search" autocomplete="off"></label><label>Gênero<select id="genre"><option value="">Todos</option><option value="Ação">Ação</option><option value="Suspense">Suspense</option><option value="Fantasia">Fantasia</option><option value="Aventura">Aventura</option></select></label></div><p id="count" role="status" class="muted"></p><div class="grid"><article class="card" data-genre="Ação" data-title="Demon Slayer"><img src="./branimes/ExemploBrAnimes_BASE/imagens/Demon%20Slayer.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Ação</p><h3>Demon Slayer</h3></div></article><article class="card" data-genre="Suspense" data-title="Attack on Titan"><img src="./branimes/ExemploBrAnimes_BASE/imagens/AttackOnTitan.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Suspense</p><h3>Attack on Titan</h3></div></article><article class="card" data-genre="Ação" data-title="My Hero Academia"><img src="./branimes/ExemploBrAnimes_BASE/imagens/My%20Hero%20Academia.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Ação</p><h3>My Hero Academia</h3></div></article><article class="card" data-genre="Fantasia" data-title="Fairy Tail"><img src="./branimes/ExemploBrAnimes_BASE/imagens/Fairy%20Tail.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Fantasia</p><h3>Fairy Tail</h3></div></article><article class="card" data-genre="Ação" data-title="Dragon Ball Z"><img src="./branimes/ExemploBrAnimes_BASE/imagens/dragonballz.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Ação</p><h3>Dragon Ball Z</h3></div></article><article class="card" data-genre="Aventura" data-title="Naruto"><img src="./branimes/ExemploBrAnimes_BASE/imagens/naruto.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Aventura</p><h3>Naruto</h3></div></article><article class="card" data-genre="Aventura" data-title="One Piece"><img src="./branimes/ExemploBrAnimes_BASE/imagens/onepiece.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Aventura</p><h3>One Piece</h3></div></article><article class="card" data-genre="Suspense" data-title="Tokyo Ghoul"><img src="./branimes/ExemploBrAnimes_BASE/imagens/Tokyo%20Ghoul.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Suspense</p><h3>Tokyo Ghoul</h3></div></article></div></section><dialog class="saved-section" id="minha-lista" aria-labelledby="saved-heading"><form method="dialog"><button class="save" autofocus>Fechar lista</button></form><h2 id="saved-heading">Minha Lista</h2><p id="saved-status" role="status"></p><ul id="saved-list"></ul><h3>Episódios guardados</h3><ul id="saved-episodes"></ul></dialog>
+</section></div>
+<section class="section" id="catalogo" aria-labelledby="catalog-title">
+  <h2 id="catalog-title">Em cartaz</h2>
+  <div class="catalog-toolbar">
+    <p id="count" role="status">8 títulos no catálogo</p>
+    <div class="controls">
+      <label>Ordenar por <select id="sort"><option value="popular">Popularidade</option><option value="recent">Estreia mais recente</option><option value="az">A–Z</option></select></label>
+      <label>Gênero <select id="genre"><option value="">Todos os gêneros</option></select></label>
+      <label>Estúdio <select id="studio"><option value="">Todos os estúdios</option></select></label>
+    </div>
+  </div>
+  <label class="catalog-search">Buscar por título <input id="search" type="search" autocomplete="off"></label>
+<div class="grid"><article class="card" data-genre="Ação" data-title="Demon Slayer"><img src="./branimes/ExemploBrAnimes_BASE/imagens/Demon%20Slayer.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Ação</p><h3>Demon Slayer</h3></div></article><article class="card" data-genre="Suspense" data-title="Attack on Titan"><img src="./branimes/ExemploBrAnimes_BASE/imagens/AttackOnTitan.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Suspense</p><h3>Attack on Titan</h3></div></article><article class="card" data-genre="Ação" data-title="My Hero Academia"><img src="./branimes/ExemploBrAnimes_BASE/imagens/My%20Hero%20Academia.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Ação</p><h3>My Hero Academia</h3></div></article><article class="card" data-genre="Fantasia" data-title="Fairy Tail"><img src="./branimes/ExemploBrAnimes_BASE/imagens/Fairy%20Tail.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Fantasia</p><h3>Fairy Tail</h3></div></article><article class="card" data-genre="Ação" data-title="Dragon Ball Z"><img src="./branimes/ExemploBrAnimes_BASE/imagens/dragonballz.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Ação</p><h3>Dragon Ball Z</h3></div></article><article class="card" data-genre="Aventura" data-title="Naruto Shippuden"><img src="./branimes/ExemploBrAnimes_BASE/imagens/naruto.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Aventura</p><h3>Naruto Shippuden</h3></div></article><article class="card" data-genre="Aventura" data-title="One Piece"><img src="./assets/posters/one-piece.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Aventura</p><h3>One Piece</h3></div></article><article class="card" data-genre="Suspense" data-title="Tokyo Ghoul"><img src="./branimes/ExemploBrAnimes_BASE/imagens/Tokyo%20Ghoul.jpg" alt="" loading="lazy"><div class="pad"><p class="meta">Suspense</p><h3>Tokyo Ghoul</h3></div></article></div></section>
+<dialog class="cinema-dialog" id="synopsis-dialog" aria-labelledby="feature-title"><form method="dialog"><button type="submit" class="pick">Fechar sinopse</button></form><div id="modal-stage"></div></dialog>
+<dialog class="saved-section" id="minha-lista" aria-labelledby="saved-heading"><form method="dialog"><button class="save" autofocus>Fechar lista</button></form><h2 id="saved-heading">Minha Lista</h2><p id="saved-status" role="status"></p><ul id="saved-list"></ul><h3>Episódios guardados</h3><ul id="saved-episodes"></ul></dialog>
 </main>
   <footer><div class="wrap"><nav aria-label="Rodapé"><a href="#inicio">Início</a><a href="#catalogo">Catálogo</a><button type="button" data-list aria-haspopup="dialog">Minha Lista</button></nav></div></footer>
 </body>

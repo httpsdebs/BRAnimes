@@ -9,14 +9,18 @@ const byId = new Map(shows.map(show=>[show.id,show]));
 const storageKey = "branimes:lista:v1";
 let saved = new Set();
 const episodes = new Map();
+const episodeStorageKey = storageKey + ":episodes:v2";
+const classicNaruto = "naruto-classico";
 try {
   const entries = JSON.parse(localStorage.getItem(storageKey) || "[]");
   if (Array.isArray(entries)) saved = new Set(entries.filter(id=>byId.has(id)));
-  const markers = JSON.parse(localStorage.getItem(storageKey+":episodes") || "[]");
+  const currentMarkers = localStorage.getItem(episodeStorageKey);
+  const markers = JSON.parse(currentMarkers || localStorage.getItem(storageKey+":episodes") || "[]");
   if(Array.isArray(markers)) for(const item of markers) {
     if(!Array.isArray(item))continue;
-    const [id,number]=item;
-    if(byId.has(id)&&Number.isInteger(number)&&number>0)episodes.set(id+":"+number,{id,number});
+    const [storedId,number]=item;
+    const id=!currentMarkers && storedId==="naruto" ? classicNaruto : storedId;
+    if((byId.has(id)||id===classicNaruto)&&Number.isInteger(number)&&number>0)episodes.set(id+":"+number,{id,number});
   }
 } catch { /* Keep an in-memory list when storage is unavailable. */ }
 let focusedShow;
@@ -32,7 +36,7 @@ for(const trigger of document.querySelectorAll("[data-list]"))trigger.addEventLi
   if(!drawer.open)drawer.showModal();
 });
 function persistEpisodes() {
-  try { localStorage.setItem(storageKey+":episodes",JSON.stringify([...episodes.values()].map(({id,number})=>[id,number]))); } catch { /* Session storage is optional. */ }
+  try { localStorage.setItem(episodeStorageKey,JSON.stringify([...episodes.values()].map(({id,number})=>[id,number]))); } catch { /* Session storage is optional. */ }
 }
 episodeForm.addEventListener("submit",event=>{
   event.preventDefault();
@@ -93,7 +97,7 @@ function updateSaved() {
   episodeList.replaceChildren();
   for(const [key,item] of episodes){
     const row=document.createElement("li");
-    const name=byId.get(item.id).title;
+    const name=item.id===classicNaruto ? "Naruto (série clássica)" : byId.get(item.id).title;
     const label=document.createElement("span");
     label.textContent=name+" · Episódio "+item.number;
     const remove=document.createElement("button");
@@ -122,13 +126,24 @@ function toggleSaved(show) {
 }
 document.querySelector("#saved-heading").tabIndex=-1;
 saveFeature.addEventListener("click",()=>toggleSaved(focusedShow));
-function openFeature(show){
+const featurePanel = document.querySelector(".feature");
+const synopsisDialog = document.querySelector("#synopsis-dialog");
+const stageHome = document.querySelector("#stage-home");
+const modalStage = document.querySelector("#modal-stage");
+
+function openFeature(show) {
+  modalStage.append(featurePanel);
   showFeature(show,true);
+  if (!synopsisDialog.open) synopsisDialog.showModal();
   document.querySelector("#feature-title").focus({preventScroll:true});
-  document.querySelector(".feature").scrollIntoView({behavior:motion.matches?"instant":"smooth",block:"center"});
 }
+synopsisDialog.addEventListener("close",()=>stageHome.append(featurePanel));
 const search = document.querySelector("#search");
 const genre = document.querySelector("#genre");
+const studio = document.querySelector("#studio");
+const sort = document.querySelector("#sort");
+const grid = document.querySelector("#catalogo .grid");
+const titles = new Intl.Collator("pt-BR");
 const stage = document.querySelector(".stage");
 const cylinder = document.querySelector(".cylinder");
 const step = 360 / shows.length;
@@ -173,7 +188,10 @@ for (const [index, show] of shows.entries()) {
   save.className="save";
   save.addEventListener("click",()=>toggleSaved(show));
   show.save=save;
-  pad.append(facts,button,save);
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
+  actions.append(button,save);
+  pad.append(facts,actions);
 }
 document.querySelector("#feature-title").tabIndex = -1;
 
@@ -205,6 +223,9 @@ function showFeature(show, animate) {
   document.querySelector("#feature-title").textContent=show.title;
   document.querySelector("#feature-genre").textContent=show.tags.join(" · ");
   document.querySelector("#synopsis").textContent=show.synopsis;
+  const arcContext = document.querySelector("#arc-context");
+  arcContext.textContent = show.arcContext || "";
+  arcContext.hidden = !show.arcContext;
   writeMetadata(document.querySelector("#feature-meta"),show);
   setSaveLabel(saveFeature,show);
   currentScene=1;
@@ -216,15 +237,26 @@ function showFeature(show, animate) {
     ], { duration:520, easing:"cubic-bezier(.22,1,.36,1)" });
   }
 }
-function filter(animate = false) {
-  const matches = shows.filter(show => {
-    const visible = normalize(show.title).includes(normalize(search.value))
-      && (!genre.value || show.tags.includes(genre.value));
-    show.card.hidden = !visible;
-    return visible;
-  });
-  document.querySelector("#count").textContent = matches.length ? matches.length + " no catálogo" : "Nenhum anime encontrado.";
-  showFeature(matches[0], animate);
+const comparisons = {
+  popular:(a,b)=>a.popularity-b.popularity,
+  recent:(a,b)=>b.year-a.year || titles.compare(a.title,b.title),
+  az:(a,b)=>titles.compare(a.title,b.title)
+};
+function filter() {
+  const term=normalize(search.value);
+  const sorted=[...shows].sort(comparisons[sort.value] || comparisons.popular);
+  let total=0;
+  const nodes=[];
+  for(const show of sorted){
+    const visible=normalize(show.title).includes(term)
+      && (!genre.value || show.tags.includes(genre.value))
+      && (!studio.value || show.studio.split(" / ").includes(studio.value));
+    show.card.hidden=!visible;
+    total+=Number(visible);
+    nodes.push(show.card);
+  }
+  if(nodes.some((node,i)=>grid.children[i]!==node)) grid.append(...nodes);
+  document.querySelector("#count").textContent = total === 1 ? "1 título no catálogo" : total + " títulos no catálogo";
 }
 document.querySelectorAll("[data-step]").forEach(button => {
   button.addEventListener("click", () => rotate(Number(button.dataset.step), true));
@@ -285,11 +317,15 @@ window.addEventListener("pointerup", endDrag);
 window.addEventListener("pointercancel", endDrag);
 motion.addEventListener("change", () => reveal?.cancel());
 search.addEventListener("input", () => filter());
-genre.addEventListener("change", () => filter(true));
+genre.addEventListener("change", filter);
+studio.addEventListener("change", filter);
+sort.addEventListener("change", filter);
 
 
 const wipe=document.querySelector("#wipe");
 function illuminate(show,sting) {
+  heroGraphics.theme(show.palette[1]);
+  if(sting)heroGraphics.pulse();
   document.documentElement.style.setProperty("--ambient",show.palette[1]);
   document.documentElement.style.setProperty("--ambient-base",show.palette[0]);
   const title=document.querySelector("#eyecatch-title");
@@ -325,58 +361,84 @@ scan.addEventListener("input",updateProjection);
 chroma.addEventListener("input",updateProjection);
 wipe.addEventListener("input",updateProjection);
 
-const beams = document.querySelector("#beams");
-const light = beams.getContext("2d");
-let beamFrame = 0;
-let stageVisible = false;
-let width = 0;
-let height = 0;
-function drawBeams(ms) {
-  beamFrame = 0;
-  if (!light || !width || !height) return;
-  const time = motion.matches ? 0 : ms * .00038;
-  light.clearRect(0, 0, width, height);
-  light.globalCompositeOperation = "screen";
-  for (let i = 0; i < 4; i++) {
-    const x = width * (.16 + i * .22);
-    const sweep = Math.sin(time + i * 1.6) * width * .12;
-    const gradient = light.createLinearGradient(x, 0, width * .5, height * .9);
-    gradient.addColorStop(0, (focusedShow?.palette[i % 2 ? 1 : 2] || "#e11d48") + (i % 2 ? "46" : "4e"));
-    gradient.addColorStop(1, "#6d123500");
-    light.fillStyle = gradient;
-    light.beginPath();
-    light.moveTo(x - 6, 0);
-    light.lineTo(x + 6, 0);
-    light.lineTo(width * .75 + sweep, height * .85);
-    light.lineTo(width * .22 + sweep, height * .85);
-    light.closePath();
-    light.fill();
+const hero = document.querySelector(".marquee");
+const heroGraphics = window.neoGraphics.layer(document.querySelector("#beams"),window.neoGraphics.atmosphere,(ctx,w,h,state)=>{
+  const tint = state.theme.map(n=>Math.round(n*255)).join(",");
+  ctx.fillStyle="#0b090f";
+  ctx.fillRect(0,0,w,h);
+  ctx.globalCompositeOperation="screen";
+  const haze=ctx.createRadialGradient(w*.62,h*.47,0,w*.62,h*.47,Math.max(w,h)*.66);
+  haze.addColorStop(0,"rgba("+tint+",.31)");
+  haze.addColorStop(1,"#10071500");
+  ctx.fillStyle=haze;
+  ctx.fillRect(0,0,w,h);
+  for(let i=0;i<4;i++){
+    const x=w*(.39+i*.15);
+    const swing=Math.sin(state.time*.67+i*.9)*w*.13;
+    const beam=ctx.createLinearGradient(x,0,w*.54,h*.95);
+    beam.addColorStop(0,"rgba("+tint+",.27)");
+    beam.addColorStop(1,"rgba("+tint+",0)");
+    ctx.fillStyle=beam;
+    ctx.beginPath();
+    ctx.moveTo(x-3,0);
+    ctx.lineTo(x+3,0);
+    ctx.lineTo(w*.89+swing,h*.92);
+    ctx.lineTo(w*.48+swing,h*.92);
+    ctx.closePath();
+    ctx.fill();
   }
-  light.globalCompositeOperation = "source-over";
-  if (!motion.matches && stageVisible && !document.hidden) beamFrame = requestAnimationFrame(drawBeams);
-}
-function syncStage() {
-  if (beamFrame) cancelAnimationFrame(beamFrame);
-  beamFrame = 0;
-  if (!document.hidden) drawBeams(performance.now());
-}
-new ResizeObserver(() => {
-  if (!light) return;
-  const dpr = Math.min(devicePixelRatio || 1, 1.5);
-  width = stage.clientWidth;
-  height = stage.clientHeight;
-  beams.width = Math.round(width * dpr);
-  beams.height = Math.round(height * dpr);
-  light.setTransform(dpr, 0, 0, dpr, 0, 0);
-  syncStage();
-}).observe(stage);
-new IntersectionObserver(([entry]) => { stageVisible = entry.isIntersecting; syncStage(); }).observe(stage);
-document.addEventListener("visibilitychange", () => { syncStage(); });
-motion.addEventListener("change", () => { syncStage(); });
+  ctx.fillStyle="rgba("+tint+",.65)";
+  for(let i=0;i<76;i++){
+    const x=w*((i*49%79)/79);
+    const y=h*((((i*41%83)/83-state.time*(.035+i%4*.014))%1+1)%1);
+    ctx.fillRect(x,y,1+i%3,1+i%2);
+  }
+  ctx.globalCompositeOperation="source-over";
+},hero);
+
 for(const tag of [...new Set(shows.flatMap(show=>show.tags))].sort((a,b)=>a.localeCompare(b,"pt-BR"))) {
   if([...genre.options].some(option=>option.value===tag))continue;
   genre.add(new Option(tag,tag));
 }
+const studios = new Set(shows.flatMap(show=>show.studio.split(" / ")));
+for(const name of [...studios].sort(titles.compare)) studio.add(new Option(name,name));
+
+let tiltFrame = 0;
+let activeCard;
+let tiltPosition;
+function clearTilt() {
+  if(tiltFrame) cancelAnimationFrame(tiltFrame);
+  tiltFrame=0;
+  if(activeCard) {
+    activeCard.classList.remove("tilted");
+    for(const prop of ["--tilt-x","--tilt-y","--glint-x","--glint-y"])activeCard.style.removeProperty(prop);
+  }
+  activeCard=undefined;
+}
+grid.addEventListener("pointermove",event=>{
+  if(event.pointerType!=="mouse"||motion.matches||document.hidden)return;
+  const card=event.target.closest(".card");
+  if(!card){clearTilt();return;}
+  if(card!==activeCard){clearTilt();activeCard=card;}
+  tiltPosition=[event.clientX,event.clientY];
+  if(tiltFrame)return;
+  tiltFrame=requestAnimationFrame(()=>{
+    tiltFrame=0;
+    const rect=activeCard.getBoundingClientRect();
+    const x=Math.max(0,Math.min(1,(tiltPosition[0]-rect.left)/rect.width));
+    const y=Math.max(0,Math.min(1,(tiltPosition[1]-rect.top)/rect.height));
+    activeCard.classList.add("tilted");
+    activeCard.style.setProperty("--tilt-x", ((.5-y)*9).toFixed(2)+"deg");
+    activeCard.style.setProperty("--tilt-y", ((x-.5)*12).toFixed(2)+"deg");
+    activeCard.style.setProperty("--glint-x", (x*100).toFixed(1)+"%");
+    activeCard.style.setProperty("--glint-y", (y*100).toFixed(1)+"%");
+  });
+});
+grid.addEventListener("pointerleave",clearTilt);
+grid.addEventListener("pointercancel",clearTilt);
+motion.addEventListener("change",clearTilt);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTilt();});
 updateSaved();
 rotate(0);
+showFeature(shows[0],false);
 filter();
