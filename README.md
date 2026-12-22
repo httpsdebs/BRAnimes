@@ -9,6 +9,10 @@
 Catálogo de oito animes com fichas individuais.<br>
 Filtre por gênero e estúdio para montar sua lista.
 
+## Interação
+
+Arraste o carrossel cilíndrico ou use as setas para trocar a iluminação e a ficha. Alterne as cenas para revelar o palco e mova o divisor entre mangá e anime.
+
 ## Tecnologias
 
 HTML, CSS, JavaScript.
