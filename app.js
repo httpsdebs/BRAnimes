@@ -343,6 +343,8 @@ function illuminate(show,sting) {
 const scan = document.querySelector("#scan");
 const chroma = document.querySelector("#chroma");
 const sceneButtons = [...document.querySelectorAll("[data-scene]")];
+let sceneReveal;
+motion.addEventListener("change",()=>sceneReveal?.cancel());
 function updateProjection() {
   if(!focusedShow)return;
   const name=sceneButtons[currentScene-1].textContent;
@@ -353,7 +355,16 @@ function updateProjection() {
   wipe.parentElement.style.setProperty("--wipe",wipe.value+"%");
 }
 for(const button of sceneButtons)button.addEventListener("click",()=>{
-  currentScene=Number(button.dataset.scene);
+  const next=Number(button.dataset.scene);
+  if(next!==currentScene && !motion.matches){
+    sceneReveal?.cancel();
+    sceneReveal=wipe.parentElement.animate([
+      {clipPath:"inset(47% 50%)"},
+      {clipPath:"inset(42% 0)",offset:.35},
+      {clipPath:"inset(0)"}
+    ],{duration:520,easing:"ease-out"});
+  }
+  currentScene=next;
   updateProjection();
   window.studio.play(currentScene*2);
 });

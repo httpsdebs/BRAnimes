@@ -223,7 +223,7 @@ void main() {
     try { gl = canvas.getContext("webgl2",{alpha:false,antialias:false,depth:false}); } catch { /* 2D still available. */ }
     let program, locations, vao;
     let context, spare;
-    let frame = 0, previous = null, width = 0, height = 0, ratio = 1, visible = false, last = 0;
+    let frame = 0, previous = null, width = 0, height = 0, ratio = 1, visible = false;
     const state={
       time:0, theme:rgb("#e11d48"), themeTarget:rgb("#e11d48"),
       pointer:[.56,.49], pointerTarget:[.56,.49], click:[.5,.5,99],
@@ -276,7 +276,9 @@ void main() {
       if (!rect.width||!rect.height) return;
       width=rect.width;
       height=rect.height;
-      ratio=Math.min(devicePixelRatio||1,2.0);
+      // Diffuse light needs fewer samples than the foreground artwork.
+      const budget=canvas.id==="beams" ? 110000 : 540000;
+      ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(budget/Math.max(1,width*height)));
       const physicalWidth=Math.round(width*ratio);
       const physicalHeight=Math.round(height*ratio);
       if(canvas.width!==physicalWidth||canvas.height!==physicalHeight){
@@ -320,11 +322,9 @@ void main() {
           gl.uniform1f(locations[name],value);
         }
         gl.drawArrays(gl.TRIANGLES,0,3);
-        last=now;
-      } else if (context && (reduced || now-last>=1000/30 || !last)) {
+      } else if (context) {
         context.setTransform(ratio,0,0,ratio,0,0);
         draw2D(context,width,height,state);
-        last=now;
       }
       if (!reduced) queue();
     }
