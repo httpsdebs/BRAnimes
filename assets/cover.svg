@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 248" role="img" aria-labelledby="title desc">
-  <title id="title">BRAnimes</title>
-  <desc id="desc">Catálogo e lista pessoal</desc>
-  <rect width="960" height="248" rx="24" fill="#091530"/>
-  <g font-family="Arial, sans-serif" fill="#ff8da2">
-    <text x="44" y="56" font-size="18" font-weight="bold" letter-spacing="4">HTTPSDEBS / 07</text>
-    <text x="42" y="134" font-size="54" font-weight="bold" fill="#ffffff">BRAnimes</text>
-    <text x="44" y="191" font-size="29">Catálogo e lista pessoal</text>
-    <g transform="translate(827 124)">
-      <rect x="-85" y="-85" width="170" height="170" rx="42" transform="rotate(0)" fill="none" stroke="currentColor" color="#ff8da2" stroke-width="2"/>
-      <circle r="70"/>
-      <text y="15" font-size="44" font-weight="bold" text-anchor="middle" fill="#091530">BR</text>
-    </g>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 240" width="1000" height="240"><title>BRAnimes — Do mangá à tela</title><rect width="1000" height="240" fill="#180e13"/><g transform="translate(806 120)"><g transform="rotate(-15)"><path d="M-200 -81H200 M-200 81H200" fill="none" stroke="#f04e46" stroke-width="22"/><path d="M-200 -81h14M-200 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M-172 -81h14M-172 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M-144 -81h14M-144 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M-116 -81h14M-116 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M-88 -81h14M-88 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M-60 -81h14M-60 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M-32 -81h14M-32 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M-4 -81h14M-4 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M24 -81h14M24 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M52 -81h14M52 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M80 -81h14M80 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M108 -81h14M108 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M136 -81h14M136 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M164 -81h14M164 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M192 -81h14M192 81h14" fill="none" stroke="#180e13" stroke-width="10"/><path d="M-24 -38L39 0L-24 38Z" fill="none" stroke="#ffeee0" stroke-width="8"/></g></g><text x="45" y="122" font-family="sans-serif" font-size="60" font-weight="bold" fill="#ffeee0">BRAnimes</text><text x="48" y="171" font-family="sans-serif" font-size="21" fill="#ffeee0">Do mangá à tela</text></svg>

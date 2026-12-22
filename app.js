@@ -65,7 +65,7 @@ function setSaveLabel(button,show) {
   const exists=saved.has(show.id);
   button.setAttribute("aria-pressed",String(exists));
   button.setAttribute("aria-label",(exists?"Remover ":"Adicionar ")+show.title+(exists?" da Minha Lista":" à Minha Lista"));
-  button.textContent=exists?"✓ Na Minha Lista":"+ Minha Lista";
+  button.textContent=exists?"Na Minha Lista":"+ Minha Lista";
 }
 function updateSaved() {
   const count = document.querySelector("#saved-count");
